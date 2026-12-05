@@ -1,469 +1,378 @@
-/* ============================================
-   ARUN SHAJI — Portfolio Interactions
-   ============================================ */
+// Scroll reading progress bar
+const scrollProgress = document.getElementById('scrollProgress');
+window.addEventListener('scroll', () => {
+  const scrollTop = window.scrollY;
+  const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+  const pct = docHeight > 0 ? (scrollTop / docHeight) * 100 : 0;
+  scrollProgress.style.width = `${pct}%`;
+}, { passive: true });
 
-document.addEventListener('DOMContentLoaded', () => {
+// Theme toggle (Light Architectural Paper <-> Obsidian Ink)
+const themeToggle = document.getElementById('themeToggle');
+const themeLabel = themeToggle.querySelector('.theme-label');
+const streakImage = document.getElementById('streakImage');
 
-  // ── 1. PRELOADER ──────────────────────────
-  const preloader = document.getElementById('preloader');
-  window.addEventListener('load', () => {
-    setTimeout(() => {
-      preloader.classList.add('loaded');
-      document.body.classList.remove('loading');
-    }, 1200);
-  });
-  // Fallback: force hide after 3s
-  setTimeout(() => {
-    preloader.classList.add('loaded');
-    document.body.classList.remove('loading');
-  }, 3000);
+function applyTheme(theme) {
+  document.documentElement.setAttribute('data-theme', theme);
+  localStorage.setItem('arun-portfolio-theme', theme);
+  themeLabel.textContent = theme === 'dark' ? 'Paper' : 'Ink';
 
-  // ── 2. CUSTOM CURSOR ─────────────────────
-  const cursorDot = document.getElementById('cursor-dot');
-  const cursorOutline = document.getElementById('cursor-outline');
-
-  if (cursorDot && cursorOutline) {
-    let mouseX = 0;
-    let mouseY = 0;
-    let outlineX = 0;
-    let outlineY = 0;
-
-    window.addEventListener('mousemove', (e) => {
-      mouseX = e.clientX;
-      mouseY = e.clientY;
-      
-      // Instantly position the dot
-      cursorDot.style.left = `${mouseX}px`;
-      cursorDot.style.top = `${mouseY}px`;
-    });
-
-    // Trail the outline smoothly
-    function animateCursor() {
-      outlineX += (mouseX - outlineX) * 0.15;
-      outlineY += (mouseY - outlineY) * 0.15;
-
-      cursorOutline.style.left = `${outlineX}px`;
-      cursorOutline.style.top = `${outlineY}px`;
-
-      requestAnimationFrame(animateCursor);
-    }
-    requestAnimationFrame(animateCursor);
-
-    // Hover state for interactive items
-    const hoverables = document.querySelectorAll('a, button, input, textarea, select, .hamburger, .social-btn, .project-link');
-    hoverables.forEach(el => {
-      el.addEventListener('mouseenter', () => {
-        document.body.classList.add('cursor-hover');
-      });
-      el.addEventListener('mouseleave', () => {
-        document.body.classList.remove('cursor-hover');
-      });
-    });
+  if (streakImage) {
+    const bg = theme === 'dark' ? '1C1C1A' : 'F7F5F0';
+    const text = theme === 'dark' ? 'F3F1EC' : '111110';
+    const muted = theme === 'dark' ? '9C988E' : '6B6860';
+    streakImage.src = `https://github-readme-streak-stats.herokuapp.com/?user=arunshajizn333&theme=default&hide_border=true&background=${bg}&ring=D94E28&fire=D94E28&currStreakLabel=${text}&sideLabels=${muted}&dates=${muted}&currStreakNum=${text}&sideNums=${text}`;
   }
+}
 
-  // ── 3. PARTICLE BACKGROUND ────────────────
-  const canvas = document.getElementById('particles-canvas');
-  if (canvas) {
-    const ctx = canvas.getContext('2d');
-    let particles = [];
-    let animId;
+const savedTheme = localStorage.getItem('arun-portfolio-theme') || 'light';
+applyTheme(savedTheme);
 
-    function resizeCanvas() {
-      const hero = canvas.parentElement;
-      canvas.width = hero.offsetWidth;
-      canvas.height = hero.offsetHeight;
-    }
-
-    class Particle {
-      constructor() {
-        this.reset();
-      }
-      reset() {
-        this.x = Math.random() * canvas.width;
-        this.y = Math.random() * canvas.height;
-        this.size = Math.random() * 2 + 0.5;
-        this.speedX = (Math.random() - 0.5) * 0.4; // Slightly slower, more natural drift
-        this.speedY = (Math.random() - 0.5) * 0.4;
-        this.opacity = Math.random() * 0.25 + 0.05;
-        this.color = Math.random() > 0.5
-          ? `rgba(16,185,129,${this.opacity})` // Emerald Green particle
-          : `rgba(52,211,153,${this.opacity})`; // Mint Green particle
-      }
-      update() {
-        this.x += this.speedX;
-        this.y += this.speedY;
-        if (this.x < 0 || this.x > canvas.width) this.speedX *= -1;
-        if (this.y < 0 || this.y > canvas.height) this.speedY *= -1;
-      }
-      draw() {
-        ctx.beginPath();
-        ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
-        ctx.fillStyle = this.color;
-        ctx.fill();
-      }
-    }
-
-    function initParticles() {
-      particles = [];
-      const count = Math.min(80, Math.floor((canvas.width * canvas.height) / 12000));
-      for (let i = 0; i < count; i++) {
-        particles.push(new Particle());
-      }
-    }
-
-    function animateParticles() {
-      ctx.clearRect(0, 0, canvas.width, canvas.height);
-      particles.forEach(p => {
-        p.update();
-        p.draw();
-      });
-      animId = requestAnimationFrame(animateParticles);
-    }
-
-    resizeCanvas();
-    initParticles();
-    animateParticles();
-
-    let resizeTimeout;
-    window.addEventListener('resize', () => {
-      clearTimeout(resizeTimeout);
-      resizeTimeout = setTimeout(() => {
-        resizeCanvas();
-        initParticles();
-      }, 200);
-    });
-  }
-
-  // ── 4. TYPING EFFECT ─────────────────────
-  const typingEl = document.querySelector('.typing-text');
-  if (typingEl) {
-    const roles = [
-      'Full-Stack Developer',
-      'MEAN Stack Developer',
-      'MERN Stack Developer',
-      'Angular Developer',
-      'React Developer',
-      'Node.js Developer'
-    ];
-    let roleIndex = 0;
-    let charIndex = 0;
-    let isDeleting = false;
-
-    function typeEffect() {
-      const currentRole = roles[roleIndex];
-
-      if (!isDeleting) {
-        typingEl.textContent = currentRole.substring(0, charIndex + 1);
-        charIndex++;
-        if (charIndex === currentRole.length) {
-          isDeleting = true;
-          setTimeout(typeEffect, 2000);
-          return;
-        }
-        setTimeout(typeEffect, 80);
-      } else {
-        typingEl.textContent = currentRole.substring(0, charIndex - 1);
-        charIndex--;
-        if (charIndex === 0) {
-          isDeleting = false;
-          roleIndex = (roleIndex + 1) % roles.length;
-          setTimeout(typeEffect, 500);
-          return;
-        }
-        setTimeout(typeEffect, 40);
-      }
-    }
-    setTimeout(typeEffect, 1500);
-  }
-
-  // ── 5. SCROLL PROGRESS ───────────────────
-  const scrollProgress = document.getElementById('scroll-progress');
-
-  function updateScrollProgress() {
-    const scrollTop = window.scrollY;
-    const docHeight = document.documentElement.scrollHeight - window.innerHeight;
-    const progress = docHeight > 0 ? scrollTop / docHeight : 0;
-    if (scrollProgress) {
-      scrollProgress.style.transform = `scaleX(${progress})`;
-    }
-  }
-
-  // ── 6. NAVBAR ─────────────────────────────
-  const navbar = document.querySelector('.navbar');
-  const hamburger = document.querySelector('.hamburger');
-  const navMenu = document.querySelector('.nav-menu');
-  const navLinks = document.querySelectorAll('.nav-link');
-  const sections = document.querySelectorAll('section[id]');
-
-  function handleNavScroll() {
-    if (navbar) {
-      navbar.classList.toggle('scrolled', window.scrollY > 50);
-    }
-
-    // Active link based on section
-    let current = '';
-    sections.forEach(section => {
-      const sectionTop = section.offsetTop - 120;
-      if (window.scrollY >= sectionTop) {
-        current = section.getAttribute('id');
-      }
-    });
-
-    navLinks.forEach(link => {
-      link.classList.remove('active');
-      if (link.getAttribute('href') === '#' + current) {
-        link.classList.add('active');
-      }
-    });
-  }
-
-  if (hamburger && navMenu) {
-    hamburger.addEventListener('click', () => {
-      hamburger.classList.toggle('active');
-      navMenu.classList.toggle('active');
-    });
-
-    navLinks.forEach(link => {
-      link.addEventListener('click', () => {
-        hamburger.classList.remove('active');
-        navMenu.classList.remove('active');
-      });
-    });
-  }
-
-  // Smooth scroll for nav links
-  document.querySelectorAll('a[href^="#"]').forEach(anchor => {
-    anchor.addEventListener('click', (e) => {
-      e.preventDefault();
-      const targetId = anchor.getAttribute('href');
-      if (targetId === '#') return;
-      const target = document.querySelector(targetId);
-      if (target) {
-        const navHeight = navbar ? navbar.offsetHeight : 0;
-        const targetPos = target.offsetTop - navHeight;
-        window.scrollTo({
-          top: targetPos,
-          behavior: 'smooth'
-        });
-      }
-    });
-  });
-
-  // Unified scroll handler
-  window.addEventListener('scroll', () => {
-    updateScrollProgress();
-    handleNavScroll();
-    handleBackToTop();
-  }, { passive: true });
-
-  // ── 7. SCROLL ANIMATIONS ──────────────────
-  const animateElements = document.querySelectorAll('.animate-on-scroll');
-  const scrollObserver = new IntersectionObserver((entries) => {
-    entries.forEach(entry => {
-      if (entry.isIntersecting) {
-        entry.target.classList.add('visible');
-        scrollObserver.unobserve(entry.target);
-      }
-    });
-  }, { threshold: 0.12, rootMargin: '0px 0px -40px 0px' });
-
-  animateElements.forEach(el => scrollObserver.observe(el));
-
-  // ── 8. COUNTER ANIMATION ──────────────────
-  const statNumbers = document.querySelectorAll('.stat-number');
-  const counterObserver = new IntersectionObserver((entries) => {
-    entries.forEach(entry => {
-      if (entry.isIntersecting) {
-        const el = entry.target;
-        const target = parseInt(el.getAttribute('data-target'));
-        const suffix = el.getAttribute('data-suffix') || '+';
-        animateCounter(el, target, suffix);
-        counterObserver.unobserve(el);
-      }
-    });
-  }, { threshold: 0.5 });
-
-  statNumbers.forEach(el => counterObserver.observe(el));
-
-  function animateCounter(el, target, suffix) {
-    const duration = 2000;
-    const startTime = performance.now();
-
-    function easeOutQuart(t) {
-      return 1 - Math.pow(1 - t, 4);
-    }
-
-    function update(currentTime) {
-      const elapsed = currentTime - startTime;
-      const progress = Math.min(elapsed / duration, 1);
-      const easedProgress = easeOutQuart(progress);
-      const currentValue = Math.floor(easedProgress * target);
-      el.textContent = currentValue + suffix;
-
-      if (progress < 1) {
-        requestAnimationFrame(update);
-      } else {
-        el.textContent = target + suffix;
-      }
-    }
-    requestAnimationFrame(update);
-  }
-
-  // ── 9. SKILL BAR ANIMATION ────────────────
-  const skillItems = document.querySelectorAll('.skill-item');
-  const skillObserver = new IntersectionObserver((entries) => {
-    entries.forEach(entry => {
-      if (entry.isIntersecting) {
-        entry.target.classList.add('visible');
-        const bar = entry.target.querySelector('.skill-progress');
-        if (bar) {
-          const progress = bar.getAttribute('data-progress');
-          setTimeout(() => {
-            bar.style.width = progress + '%';
-          }, 200);
-        }
-        skillObserver.unobserve(entry.target);
-      }
-    });
-  }, { threshold: 0.3 });
-
-  skillItems.forEach(el => skillObserver.observe(el));
-
-  // ── 10. PROJECT CARD TILT ─────────────────
-  const projectCards = document.querySelectorAll('.project-card');
-
-  projectCards.forEach(card => {
-    card.addEventListener('mousemove', (e) => {
-      if (window.innerWidth < 1024) return;
-      const rect = card.getBoundingClientRect();
-      const x = e.clientX - rect.left;
-      const y = e.clientY - rect.top;
-      const centerX = rect.width / 2;
-      const centerY = rect.height / 2;
-      const rotateX = ((y - centerY) / centerY) * -8;
-      const rotateY = ((x - centerX) / centerX) * 8;
-
-      card.style.transform = `perspective(1000px) rotateX(${rotateX}deg) rotateY(${rotateY}deg) scale3d(1.02, 1.02, 1.02)`;
-    });
-
-    card.addEventListener('mouseleave', () => {
-      card.style.transform = 'perspective(1000px) rotateX(0) rotateY(0) scale3d(1, 1, 1)';
-      card.style.transition = 'transform 0.5s ease';
-      setTimeout(() => { card.style.transition = ''; }, 500);
-    });
-
-    card.addEventListener('mouseenter', () => {
-      card.style.transition = 'none';
-    });
-  });
-
-  // ── 11. CONTACT FORM ──────────────────────
-  const contactForm = document.getElementById('contact-form');
-  if (contactForm) {
-    contactForm.addEventListener('submit', (e) => {
-      e.preventDefault();
-
-      const formData = new FormData(contactForm);
-      const name = formData.get('name');
-      const email = formData.get('email');
-      const userSubject = formData.get('subject');
-      const message = formData.get('message');
-
-      // Validation
-      if (!name || !email || !userSubject || !message) {
-        showToast('Please fill in all fields', 'error');
-        return;
-      }
-
-      const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-      if (!emailRegex.test(email)) {
-        showToast('Please enter a valid email', 'error');
-        return;
-      }
-
-      // Check if user has replaced the placeholder access key
-      const accessKey = formData.get('access_key');
-      if (accessKey === 'YOUR_ACCESS_KEY_HERE') {
-        showToast('Please set your Web3Forms Access Key in index.html!', 'error');
-        return;
-      }
-
-      // Loading state
-      const submitBtn = contactForm.querySelector('.btn-submit');
-      const originalBtnText = submitBtn.innerHTML;
-      submitBtn.disabled = true;
-      submitBtn.innerHTML = 'Sending...';
-
-      // Submit via Fetch
-      fetch('https://api.web3forms.com/submit', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'Accept': 'application/json'
-        },
-        body: JSON.stringify(Object.fromEntries(formData))
-      })
-      .then(async (response) => {
-        let json = await response.json();
-        if (response.status === 200) {
-          showToast('Message sent successfully! 🎉', 'success');
-          contactForm.reset();
-        } else {
-          showToast(json.message || 'Something went wrong!', 'error');
-        }
-      })
-      .catch((error) => {
-        console.error(error);
-        showToast('Form submission failed!', 'error');
-      })
-      .then(() => {
-        submitBtn.disabled = false;
-        submitBtn.innerHTML = originalBtnText;
-      });
-    });
-  }
-
-  function showToast(message, type = 'success') {
-    // Remove existing toasts
-    document.querySelectorAll('.toast').forEach(t => t.remove());
-
-    const toast = document.createElement('div');
-    toast.className = 'toast';
-    const icon = type === 'success' ? '✓' : '⚠';
-    if (type === 'error') {
-      toast.style.borderColor = 'rgba(255,107,53,0.3)';
-      toast.style.color = '#ff6b35';
-    }
-    toast.innerHTML = `<span class="toast-icon">${icon}</span><span>${message}</span>`;
-    document.body.appendChild(toast);
-
-    requestAnimationFrame(() => {
-      toast.classList.add('show');
-    });
-
-    setTimeout(() => {
-      toast.classList.remove('show');
-      setTimeout(() => toast.remove(), 400);
-    }, 3500);
-  }
-
-  // ── 12. BACK TO TOP ───────────────────────
-  const backToTop = document.getElementById('back-to-top');
-
-  function handleBackToTop() {
-    if (backToTop) {
-      backToTop.classList.toggle('visible', window.scrollY > 500);
-    }
-  }
-
-  if (backToTop) {
-    backToTop.addEventListener('click', () => {
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-    });
-  }
-
-  // ── INITIALIZE ────────────────────────────
-  updateScrollProgress();
-  handleNavScroll();
-  handleBackToTop();
+themeToggle.addEventListener('click', () => {
+  const current = document.documentElement.getAttribute('data-theme');
+  applyTheme(current === 'dark' ? 'light' : 'dark');
 });
+
+// Timeline Filter & Serpentine S-Curve Roadway
+const filterButtons = document.querySelectorAll('.filter-btn');
+const timelineList = document.getElementById('timelineList');
+const allTimelineItems = Array.from(document.querySelectorAll('.timeline-item'));
+
+function renderSerpentineRoad(filter) {
+  if (!timelineList) return;
+  // Chronological order starting from Plus Two (01) -> Present (13)
+  const visible = allTimelineItems
+    .slice()
+    .reverse()
+    .filter((item) => {
+      const cat = item.getAttribute('data-category');
+      return filter === 'all' || cat === filter;
+    });
+
+  timelineList.innerHTML = '';
+  const chunkSize = 3;
+  const totalRows = Math.ceil(visible.length / chunkSize);
+
+  for (let r = 0; r < totalRows; r += 1) {
+    const row = document.createElement('div');
+    const isRtl = r % 2 === 1;
+    const slice = visible.slice(r * chunkSize, (r + 1) * chunkSize);
+    row.className = `road-row ${isRtl ? 'row-rtl' : 'row-ltr'}${r === 0 ? ' first-row' : ''}${r === totalRows - 1 ? ' last-row' : ''}`;
+    row.setAttribute('data-count', String(slice.length));
+
+    slice.forEach((item, idx) => {
+      const stopNum = String(r * chunkSize + idx + 1).padStart(2, '0');
+      item.setAttribute('data-stop', stopNum);
+      row.appendChild(item);
+    });
+
+    if (r < totalRows - 1) {
+      const turn = document.createElement('div');
+      turn.className = `road-turn ${isRtl ? 'turn-left' : 'turn-right'}`;
+      turn.setAttribute('aria-hidden', 'true');
+      row.appendChild(turn);
+    }
+
+    timelineList.appendChild(row);
+  }
+}
+
+renderSerpentineRoad('all');
+
+filterButtons.forEach((btn) => {
+  btn.addEventListener('click', () => {
+    filterButtons.forEach((b) => b.classList.remove('active'));
+    btn.classList.add('active');
+    renderSerpentineRoad(btn.getAttribute('data-filter'));
+  });
+});
+
+// Architecture Notes Modal
+const architectureData = {
+  flickora: {
+    tag: 'FLICKORA · ARCHITECTURE NOTES',
+    title: 'Flickora — AI Movie Discovery',
+    problem: 'Users browsing large catalogs get stuck choosing what to watch, and client-only AI integrations risk exposing API keys.',
+    architecture: 'React + Redux Toolkit client synced with Firebase Auth and Firestore for persistent watchlists, paired with TMDB API pagination and genre filtering.',
+    security: 'The React client sends the signed-in user’s Firebase Auth ID token to a backend endpoint, which verifies the token before calling the AI provider.'
+  },
+  sacred: {
+    tag: 'SACRED MISSION · ARCHITECTURE NOTES',
+    title: 'Sacred Mission — Hospital Management',
+    problem: 'Clinics need strict separation between patient booking, doctor scheduling, and administrative control.',
+    architecture: 'MEAN stack (Angular, Express, Node.js, MongoDB) with role-based JWT authentication and Angular route guards protecting each portal.',
+    security: 'Role claims in JWT payloads gate backend endpoints so patients, doctors, and admins only access their own permitted resources.'
+  },
+  veloce: {
+    tag: 'VELOCECODE · ARCHITECTURE NOTES',
+    title: 'VeloceCode — Developer Roadmap Tracker',
+    problem: 'Self-taught developers lose momentum without clear milestone visibility across multi-month tracks.',
+    architecture: 'Built with React 19 + Vite, structuring 8 engineering roadmaps with Firebase persistence and Vercel deployment.',
+    security: 'User progress and daily streak records sync to Firebase so learners can track consistency across sessions.'
+  },
+  foodie: {
+    tag: 'FOODIE & EXPENSE TRACKER · ARCHITECTURE NOTES',
+    title: 'Foodie & Personal Expense Tracker',
+    problem: 'Demonstrating both React testing/custom-hook discipline and Angular data visualization.',
+    architecture: 'Foodie uses Redux Toolkit cart slices, custom hooks (useRestaurantMenu, useOnlineStatus), shimmer skeletons, and Jest tests. Expense Tracker uses Angular, ng2-charts, CSV parsing, and date-range filters.',
+    security: 'Client-side input validation and modular component separation keep UI state predictable and testable.'
+  }
+};
+
+const modal = document.getElementById('archModal');
+const modalTag = document.getElementById('modalTag');
+const modalTitle = document.getElementById('modalTitle');
+const modalBody = document.getElementById('modalBody');
+const modalClose = document.getElementById('modalClose');
+
+document.querySelectorAll('.btn-arch').forEach((btn) => {
+  btn.addEventListener('click', () => {
+    const key = btn.getAttribute('data-project');
+    const data = architectureData[key];
+    if (!data) return;
+
+    modalTag.textContent = data.tag;
+    modalTitle.textContent = data.title;
+    modalBody.innerHTML = `
+      <h4>Problem</h4>
+      <p>${data.problem}</p>
+      <h4>Architecture &amp; Stack</h4>
+      <p>${data.architecture}</p>
+      <h4>Key Engineering Decision</h4>
+      <p>${data.security}</p>
+    `;
+    modal.hidden = false;
+  });
+});
+
+modalClose.addEventListener('click', () => {
+  modal.hidden = true;
+});
+
+modal.addEventListener('click', (e) => {
+  if (e.target === modal) modal.hidden = true;
+});
+
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape' && !modal.hidden) modal.hidden = true;
+});
+
+// Live GitHub public profile metadata (graceful fallback if rate-limited)
+fetch('https://api.github.com/users/arunshajizn333')
+  .then((res) => (res.ok ? res.json() : null))
+  .then((data) => {
+    const el = document.getElementById('githubLiveMeta');
+    if (data && el && typeof data.public_repos === 'number') {
+      el.textContent = `${data.public_repos} public repos · @arunshajizn333`;
+    }
+  })
+  .catch(() => {});
+
+// Interactive macOS VS Code Workspace
+const ideFiles = {
+  config: [
+    '<span class="tok-kw">export const</span> arunProfile = {',
+    '  name: <span class="tok-str">"Arun Shaji"</span>,',
+    '  base: <span class="tok-str">"Thrissur, Kerala, India"</span>,',
+    '  targetRole: <span class="tok-str">"Junior Full-Stack / React / Backend Developer"</span>,',
+    '  readyNow: [<span class="tok-str">"React"</span>, <span class="tok-str">"Angular"</span>, <span class="tok-str">"TypeScript"</span>, <span class="tok-str">"HTML/CSS"</span>],',
+    '  learningDaily: [<span class="tok-str">"Node.js"</span>, <span class="tok-str">"System Design"</span>, <span class="tok-str">"DSA"</span>],',
+    '  next18Months: <span class="tok-str">"DevOps + AI/LLM & RAG Pipelines"</span>,',
+    '  northStar3To4Years: <span class="tok-str">"Y Combinator-backed Engineering Team"</span>,',
+    '};'
+  ],
+  auth: [
+    '<span class="tok-com">// Flickora: verify Firebase Auth ID token before AI provider call</span>',
+    '<span class="tok-kw">export async function</span> <span class="tok-type">verifyAndRecommend</span>(req, res) {',
+    '  <span class="tok-kw">const</span> token = req.headers.authorization?.split(<span class="tok-str">"Bearer "</span>)[1];',
+    '  <span class="tok-kw">if</span> (!token) <span class="tok-kw">return</span> res.status(401).json({ error: <span class="tok-str">"Unauthorized"</span> });',
+    '',
+    '  <span class="tok-kw">const</span> decodedUser = <span class="tok-kw">await</span> adminAuth.verifyIdToken(token);',
+    '  <span class="tok-kw">const</span> suggestion = <span class="tok-kw">await</span> queryMovieAI(req.body.prompt, decodedUser.uid);',
+    '  <span class="tok-kw">return</span> res.status(200).json({ suggestion });',
+    '}'
+  ],
+  mindset: [
+    '<span class="tok-kw"># Why Hire Arun?</span>',
+    '',
+    '1. <span class="tok-str">24-villa site supervisor (2021-2023)</span> -> learned execution from zero.',
+    '2. <span class="tok-str">Self-funded pivot (2023-2026)</span> -> sales by day, code by night.',
+    '3. <span class="tok-str">Bengaluru Manyata Tech Park (2026)</span> -> talked to devs, built the vision.',
+    '4. <span class="tok-str">9-to-6 is work. 6-to-midnight is craft.</span>'
+  ]
+};
+
+const ideGutter = document.getElementById('ideGutter');
+const ideCode = document.querySelector('#ideCode code');
+
+function loadIdeFile(key) {
+  const lines = ideFiles[key];
+  if (!lines || !ideGutter || !ideCode) return;
+
+  ideGutter.innerHTML = lines.map((_, i) => `<div>${i + 1}</div>`).join('');
+  ideCode.innerHTML = lines.join('\n');
+
+  document.querySelectorAll('.ide-file, .ide-tab').forEach((el) => {
+    el.classList.toggle('active', el.getAttribute('data-file') === key);
+  });
+}
+
+document.querySelectorAll('.ide-file, .ide-tab').forEach((el) => {
+  el.addEventListener('click', () => loadIdeFile(el.getAttribute('data-file')));
+});
+
+loadIdeFile('config');
+
+// Interactive Mini Terminal
+const termOutput = document.getElementById('termOutput');
+const termForm = document.getElementById('termForm');
+const termInput = document.getElementById('termInput');
+
+const termResponses = {
+  whoami: 'Arun Shaji — Full-Stack Developer (MERN/MEAN). Ex-Site Supervisor (24 villas). Ready for Junior Dev / Intern roles.',
+  stack: 'Frontend: React, Angular, TS, Tailwind | Backend: Node.js, Express, MongoDB, PostgreSQL, Firebase.',
+  goal: 'Now: React/Node/DSA -> 1.5 yrs: DevOps + AI/RAG -> 3-4 yrs: Y Combinator startup engineer.',
+  help: 'Available commands: whoami, stack, goal, clear'
+};
+
+function runTermCommand(rawCmd) {
+  const cmd = rawCmd.trim().toLowerCase();
+  if (!cmd || !termOutput) return;
+
+  if (cmd === 'clear') {
+    termOutput.innerHTML = '';
+    return;
+  }
+
+  const reply = termResponses[cmd] || `zsh: command not found: ${cmd}. Try: whoami, stack, goal, clear`;
+  termOutput.innerHTML += `<div><span class="term-prompt">arun@macbook ~/portfolio %</span> ${cmd}</div><div>${reply}</div>`;
+  termOutput.scrollTop = termOutput.scrollHeight;
+}
+
+if (termForm && termInput) {
+  termForm.addEventListener('submit', (e) => {
+    e.preventDefault();
+    runTermCommand(termInput.value);
+    termInput.value = '';
+  });
+}
+
+document.querySelectorAll('.term-chip').forEach((chip) => {
+  chip.addEventListener('click', () => runTermCommand(chip.getAttribute('data-cmd')));
+});
+
+// Section 02: macOS VS Code Project Explorer
+const projectsData = {
+  flickora: {
+    badge: '01 / FEATURED · FULL-STACK',
+    title: 'Flickora',
+    subtitle: 'AI-assisted movie discovery & persistent watchlist platform',
+    tags: ['React.js', 'Redux Toolkit', 'Firebase Auth', 'Firestore', 'TMDB API', 'Node.js'],
+    links: [
+      { label: 'Live App ↗', url: 'https://flickoraai.web.app/Home', primary: true },
+      { label: 'Source Code ↗', url: 'https://github.com/arunshajizn333/FLICKORA', primary: false }
+    ],
+    summary: 'Built to solve decision fatigue when choosing what to watch. Users search the TMDB catalog, filter by genre, watch trailers, and save films to a personal watchlist.',
+    bullets: [
+      '<strong>State &amp; Persistence:</strong> Redux Toolkit keeps the UI watchlist in sync with Firebase Auth and Firestore across devices and sessions.',
+      '<strong>Token-Verified AI Endpoint:</strong> The React client sends the signed-in user’s auth token to a backend endpoint that verifies identity before querying the AI provider.'
+    ],
+    problem: 'Users browsing large catalogs get stuck choosing what to watch, and client-only AI integrations risk exposing API keys.',
+    decision: 'Verified Firebase Auth ID tokens on the backend before calling the AI provider, keeping credentials off the client.'
+  },
+  sacred: {
+    badge: '02 / MULTI-ROLE SYSTEM',
+    title: 'Sacred Mission',
+    subtitle: 'Hospital appointment & schedule management platform',
+    tags: ['Angular', 'TypeScript', 'Node.js', 'Express', 'MongoDB', 'JWT'],
+    links: [
+      { label: 'Source Code ↗', url: 'https://github.com/arunshajizn333/Hospital-Management-WebApp', primary: true },
+      { label: 'Demo Video ↗', url: 'https://drive.google.com/file/d/1pOEhZtU8nbxnGMYong0gHB3XkM5q4eh6/view', primary: false }
+    ],
+    summary: 'Full-stack MEAN application separating Patient, Doctor, and Admin workflows behind role-based JWT authentication and Angular route guards.',
+    bullets: [
+      '<strong>Role Isolation:</strong> Patients book appointments and view records; doctors manage availability calendars; admins oversee schedules and staff.',
+      '<strong>REST &amp; Schema Design:</strong> Structured MongoDB/Mongoose collections connected to Express APIs with server-side validation.'
+    ],
+    problem: 'Clinics need strict separation between patient booking, doctor scheduling, and administrative control.',
+    decision: 'Enforced JWT role claims on Express routes alongside Angular route guards so each portal only accesses permitted data.'
+  },
+  veloce: {
+    badge: '03 / DEVELOPER TOOLING',
+    title: 'VeloceCode',
+    subtitle: 'Developer roadmap, streak & milestone tracker',
+    tags: ['React 19', 'Vite', 'Firebase', 'Vercel'],
+    links: [
+      { label: 'Live Dashboard ↗', url: 'https://velocecode.vercel.app/dashboard', primary: true },
+      { label: 'Source Code ↗', url: 'https://github.com/whiletwogroups/VeloceCode', primary: false }
+    ],
+    summary: 'An interactive developer curriculum and consistency tracker covering 8 engineering tracks (Full-Stack, AI, DevOps, Android) with daily streak tracking and milestone progress.',
+    bullets: [
+      '<strong>Real-Time Sync:</strong> Persists user milestones and task completion state in Firebase, deployed via Vercel.'
+    ],
+    problem: 'Self-taught developers lose momentum without clear milestone visibility across multi-month tracks.',
+    decision: 'Structured 8 engineering roadmaps in React 19 + Vite with Firebase state persistence for cross-session progress.'
+  },
+  foodie: {
+    badge: '04 / FRONTEND & DATA VIZ',
+    title: 'Foodie & Expense Tracker',
+    subtitle: 'Tested React ordering SPA & Angular financial analytics',
+    tags: ['React', 'Jest', 'Angular', 'ng2-charts', 'Tailwind CSS'],
+    links: [
+      { label: 'Foodie Code ↗', url: 'https://github.com/arunshajizn333/FOODIE', primary: true },
+      { label: 'Expense Code ↗', url: 'https://github.com/arunshajizn333/Personal-Expense-Tracker-Application', primary: false }
+    ],
+    summary: 'Two focused builds demonstrating both React testing/custom-hook discipline and Angular financial data visualization.',
+    bullets: [
+      '<strong>Foodie:</strong> Modular React ordering app with custom hooks (<code>useOnlineStatus</code>, <code>useRestaurantMenu</code>), shimmer skeletons, Redux cart slices, and Jest unit tests.',
+      '<strong>Personal Expense Tracker:</strong> Angular + Express tool with CSV transaction import, date-range filters, and interactive spending charts.'
+    ],
+    problem: 'Keeping UI state predictable under network changes and messy financial CSV imports.',
+    decision: 'Isolated network/data logic into custom hooks and Redux slices (Foodie) and typed Angular services with validation (Expense Tracker).'
+  }
+};
+
+const projStage = document.getElementById('projStage');
+
+function loadProject(key) {
+  const p = projectsData[key];
+  if (!p || !projStage) return;
+
+  projStage.innerHTML = `
+    <div class="proj-stage-head">
+      <div>
+        <span class="proj-stage-badge">${p.badge}</span>
+        <h3 class="proj-stage-title">${p.title}</h3>
+        <p class="proj-stage-sub">${p.subtitle}</p>
+      </div>
+      <div class="proj-stage-links">
+        ${p.links.map((l) => `<a href="${l.url}" target="_blank" rel="noopener" class="proj-btn ${l.primary ? 'primary' : ''}">${l.label}</a>`).join('')}
+      </div>
+    </div>
+    <div class="proj-stage-tags">
+      ${p.tags.map((t) => `<span>${t}</span>`).join('')}
+    </div>
+    <div class="proj-stage-grid">
+      <div class="proj-stage-summary">
+        <p>${p.summary}</p>
+        <ul>${p.bullets.map((b) => `<li>${b}</li>`).join('')}</ul>
+      </div>
+      <div class="proj-stage-arch">
+        <h4>Problem</h4>
+        <p>${p.problem}</p>
+        <h4>Key Engineering Decision</h4>
+        <p>${p.decision}</p>
+      </div>
+    </div>
+  `;
+
+  document.querySelectorAll('.proj-file, .proj-tab').forEach((el) => {
+    el.classList.toggle('active', el.getAttribute('data-proj') === key);
+  });
+}
+
+document.querySelectorAll('.proj-file, .proj-tab').forEach((el) => {
+  el.addEventListener('click', () => loadProject(el.getAttribute('data-proj')));
+});
+
+loadProject('flickora');
